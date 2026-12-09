@@ -1,11 +1,10 @@
 #include <Arduino.h>
 #include <Servo.h>
 
-
-// Pinos ligados aos componentes (conforme o circuito)
-const int SIG_PIN = 6;        // Sensor ultrassonico PING))) (3 pinos)
-const int SELECTOR_PIN = 5;   // Servo que seleciona uma das 3 opcoes
-const int LID_PIN = 7;        // Servo que abre e fecha a tampa
+//  Pins concetados ao Arduino
+const int SIG_PIN = 6;        
+const int SELECTOR_PIN = 5;  
+const int LID_PIN = 7;       
 
 
 Servo selectorServo;
@@ -13,7 +12,7 @@ Servo lidServo;
 
 
 const int DISTANCE_THRESHOLD = 20;
-const unsigned long VISIBLE_TIME_MS = 3000; // Tempo visivel com a tampa aberta (3 s)
+const unsigned long VISIBLE_TIME_MS = 3000; // Tempo em que a tampa esta aberta (3s = 3000ms)
 
 
 // Angulos das 3 opcoes (Pedra / Papel / Tesoura)
@@ -22,7 +21,7 @@ const int numAngles = sizeof(angles) / sizeof(angles[0]);
 int lastAngle = 90;
 
 
-// Angulos da tampa (ajusta estes valores ao teu mecanismo)
+// Angulo de abertura e fechamento da tampa
 const int LID_CLOSED_ANGLE = 0;
 const int LID_OPEN_ANGLE = 60;
 
@@ -32,7 +31,6 @@ void setup() {
   lidServo.attach(LID_PIN);
 
 
-  // Estado inicial: tampa fechada e seletor numa posicao base
   lidServo.write(LID_CLOSED_ANGLE);
   selectorServo.write(lastAngle);
 
@@ -70,7 +68,7 @@ void loop() {
 
 
   if (distance > 0 && distance <= DISTANCE_THRESHOLD) {
-    // 1. Escolhe e move primeiro o servo das 3 fases
+    // Random entre pedra, papel e tesoura
     int targetAngle = lastAngle;
     while (targetAngle == lastAngle) {
       int randomIndex = random(0, numAngles);
@@ -84,26 +82,22 @@ void loop() {
     lastAngle = targetAngle;
 
 
-    // Espera o seletor terminar de rodar antes de abrir a tampa
     delay(800);
 
 
-    // 2. Só depois abre a tampa
+    //Tampa
+    // Abre
     Serial.println("2) Abrir tampa");
     lidServo.write(LID_OPEN_ANGLE);
 
-
-    // 3. Mantem visivel durante alguns segundos
     delay(VISIBLE_TIME_MS);
 
-
-    // 4. Fecha a tampa
+    //Fecha
     Serial.println("3) Fechar tampa");
     lidServo.write(LID_CLOSED_ANGLE);
     delay(800);
 
 
-    // Pequena pausa para evitar reabrir imediatamente
     delay(1000);
   }
 
